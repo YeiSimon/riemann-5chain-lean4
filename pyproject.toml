@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "riemann-5chain-lean4"
+version = "0.1.0"
+description = "5-chain closed-loop Lean 4.33.1 verified reasoning engine & SFT JSONL dataset"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+where = ["src"]

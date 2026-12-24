@@ -1,0 +1,6 @@
+name = "riemann_5chain"
+version = "0.1.0"
+defaultTargets = ["Riemann5Chain"]
+
+[[lean_lib]]
+name = "Riemann5Chain"
