@@ -69,6 +69,34 @@ def detect_circular_lean_theorem(code: str) -> dict[str, Any]:
     }
 
 
+def parse_axioms_and_audit(returncode: int, stdout: str, stderr: str) -> dict[str, Any]:
+    """Parse `#print axioms` output and enforce the standard-axiom allowlist."""
+    out = stdout or ""
+    err = stderr or ""
+    axioms: list[str] = []
+    m = re.search(r"depends on axioms:\s*\[([^\]]*)\]", out, flags=re.DOTALL)
+    if m:
+        raw = m.group(1).strip()
+        if raw:
+            axioms = [tok.strip() for tok in raw.split(",") if tok.strip()]
+
+    has_sorry = ("sorryAx" in axioms) or ("declaration uses 'sorry'" in (out + err))
+    has_trust = any(a in FORBIDDEN_AXIOMS for a in axioms if a != "sorryAx")
+    clean_axioms = (returncode == 0) and (not has_sorry) and (not has_trust) and all(
+        a in STANDARD_AXIOMS for a in axioms
+    )
+    return {
+        "ok": returncode == 0,
+        "exit_code": int(returncode),
+        "stdout": out.strip(),
+        "stderr": err.strip(),
+        "axioms": axioms,
+        "has_sorry": bool(has_sorry),
+        "has_trust_compiler": bool(has_trust),
+        "clean_axioms": bool(clean_axioms),
+    }
+
+
 class LeanVerifier:
     """Invokes Lean 4.33.1 via `lake env lean` on isolated temporary files."""
 
@@ -119,27 +147,8 @@ class LeanVerifier:
                     "clean_axioms": False,
                 }
 
-        stdout = proc.stdout or ""
-        stderr = proc.stderr or ""
-        axioms: list[str] = []
-        m = re.search(r"depends on axioms:\s*\[([^\]]*)\]", stdout, flags=re.DOTALL)
-        if m:
-            raw = m.group(1).strip()
-            if raw:
-                axioms = [tok.strip() for tok in raw.split(",") if tok.strip()]
-
-        has_sorry = ("sorryAx" in axioms) or ("declaration uses 'sorry'" in (stdout + stderr))
-        has_trust = any(a in FORBIDDEN_AXIOMS for a in axioms if a != "sorryAx")
-        clean_axioms = (proc.returncode == 0) and (not has_sorry) and (not has_trust) and all(
-            a in STANDARD_AXIOMS for a in axioms
+        return parse_axioms_and_audit(
+            returncode=proc.returncode,
+            stdout=proc.stdout or "",
+            stderr=proc.stderr or "",
         )
-        return {
-            "ok": proc.returncode == 0,
-            "exit_code": int(proc.returncode),
-            "stdout": stdout.strip(),
-            "stderr": stderr.strip(),
-            "axioms": axioms,
-            "has_sorry": bool(has_sorry),
-            "has_trust_compiler": bool(has_trust),
-            "clean_axioms": bool(clean_axioms),
-        }

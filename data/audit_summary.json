@@ -14,7 +14,7 @@
           "thought": "Try claiming that the 3rd harmonic partial sum H(3) already exceeds 2.",
           "tool_name": "lean4_check",
           "tool_input": "claim_h3_gt_two",
-          "verifier_obs": "exit=1 | REJECTED: /var/folders/n1/fk0kg_n93290v0qxkqdwt_zr0000gn/T/riemann5c_86qsse3d/Check.lean:5:2: error: Type mismatch   harmonic_4_gt_two has type   2 < harmonic 4 but is expected to have type   2 < harmonic 3 'claim_h3_gt_two' depen...",
+          "verifier_obs": "exit=1 | REJECTED: /var/folders/n1/fk0kg_n93290v0qxkqdwt_zr0000gn/T/riemann5c_jndk7a2e/Check.lean:5:2: error: Type mismatch   harmonic_4_gt_two has type   2 < harmonic 4 but is expected to have type   2 < harmonic 3 'claim_h3_gt_two' depen...",
           "belief_update": "Type mismatch: Lean 4 proves H(3) is not H(4). Backtrack and compute H(3) and H(4) exactly."
         },
         {
@@ -96,7 +96,7 @@
           "thought": "Confirm the bridging step is load-bearing rather than decorative by removing it and recompiling.",
           "tool_name": "lean4_check",
           "tool_input": "euclid_without_bridge (missing bridge lemma)",
-          "verifier_obs": "exit=1 | FAIL (necessity confirmed): /var/folders/n1/fk0kg_n93290v0qxkqdwt_zr0000gn/T/riemann5c_h_4pklaj/Check.lean:11:8: error(lean.unknownIdentifier): Unknown identifier `nonexistent_bridge_lemma` 'euclid_without_bridge' depends on axioms: [propext, sorry...",
+          "verifier_obs": "exit=1 | FAIL (necessity confirmed): /var/folders/n1/fk0kg_n93290v0qxkqdwt_zr0000gn/T/riemann5c_olzf9kan/Check.lean:11:8: error(lean.unknownIdentifier): Unknown identifier `nonexistent_bridge_lemma` 'euclid_without_bridge' depends on axioms: [propext, sorry...",
           "belief_update": "Verified that the proof genuinely depends on the bridging lemma."
         }
       ],

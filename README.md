@@ -42,6 +42,20 @@ Zero external dependencies (no Mathlib download required). All theorems depend s
 - `lean4/Riemann5Chain/HarmonicZeta.lean`: `harmonic_3_eq` (`11/6`), `harmonic_3_lt_two`, `harmonic_4_eq` (`25/12`), `harmonic_4_gt_two`
 - `lean4/Riemann5Chain/CheckAxioms.lean`: `#print axioms` audit script
 
+## v0.2 Pluggable Architecture
+
+v0.2 decouples verification backends, candidate generators, and the closed-loop rejection-sampling miner while keeping **zero mandatory third-party dependencies**:
+
+- **`LeanBackend` (`src/riemann_5chain/backends.py`):**
+  - `SubprocessLeanBackend`: default stateless `lake env lean` runner (pure Core, zero extra installs).
+  - `PantographBackend`: lazy-imported `PyPantograph` adapter exposing `start_goal`, `run_tactic`, and `check_snippet` for persistent tactic-state interaction and tree search.
+  - `KiminaServerBackend`: pure-stdlib HTTP client (`POST /api/check`) for high-throughput Kimina Lean Server verification.
+- **`CandidateGenerator` (`src/riemann_5chain/generators.py`):**
+  - `ScriptedGenerator`: deterministic multi-attempt fixture generator (zero API calls).
+  - `OpenAICompatibleGenerator`: pure-stdlib `/chat/completions` client supporting OpenAI, DeepSeek, Gemini OpenAI-compat, vLLM, and local Ollama (`http://localhost:11434/v1`).
+- **Closed-Loop Sampler (`src/riemann_5chain/sampler.py`):**
+  - `mine_closed_loop_trajectory(problem, generator, backend, max_attempts=3)` feeds compiler errors, forbidden-axiom violations, and circular-premise rejections back into the next candidate generation turn.
+
 ## Quickstart
 
 ```bash
@@ -51,7 +65,17 @@ cd lean4 && lake build && lake env lean Riemann5Chain/CheckAxioms.lean && cd ..
 # 2. Mine all 7 live-verified closed-loop trajectories into JSONL + REPORT.md
 python3 scripts/mine_5chains.py
 
-# 3. Run unit tests
+# 3. Run the v0.2 closed-loop sampler (default: scripted + subprocess)
+python3 scripts/sample_llm_chains.py
+
+# Example: plug in a local Ollama model or OpenAI-compatible endpoint
+python3 scripts/sample_llm_chains.py --generator openai --base-url http://localhost:11434/v1 --model deepseek-r1:7b
+
+# Example: switch backend to Pantograph or Kimina Lean Server
+python3 scripts/sample_llm_chains.py --backend pantograph
+python3 scripts/sample_llm_chains.py --backend kimina --kimina-url http://127.0.0.1:8000
+
+# 4. Run unit & integration tests
 pytest -q
 ```
 
